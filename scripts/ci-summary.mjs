@@ -58,5 +58,20 @@ if (skipped.length) {
 }
 md += `Download the full HTML report (traces, screenshots, video) from **Artifacts** below.\n`;
 
+// Compact result for the portfolio Lab, posted as a `lab-summary` notice annotation (readable via the public API).
+if (process.env.GITHUB_ACTIONS) {
+  const lab = {
+    status: summary.status,
+    passed: summary.passed,
+    failed: summary.failed,
+    skipped: summary.skipped,
+    flaky: summary.flaky,
+    durationMs: summary.durationMs,
+    failures: failures.map((f) => ({ title: f.title, error: f.error.slice(0, 200) })).slice(0, 10),
+  };
+  const msg = JSON.stringify(lab).replace(/%/g, '%25').replace(/\r/g, '%0D').replace(/\n/g, '%0A');
+  console.log(`::notice title=lab-summary::${msg}`);
+}
+
 console.log(md);
 if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, md);
