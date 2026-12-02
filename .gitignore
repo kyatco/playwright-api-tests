@@ -1,0 +1,9 @@
+node_modules/
+test-results/
+playwright-report/
+blob-report/
+.features-gen/
+.env
+.env.*
+!.env.example
+.DS_Store
