@@ -3,6 +3,11 @@ export const users = {
   customer: { email: 'customer@practicesoftwaretesting.com', password: 'welcome01', firstName: 'Jane', lastName: 'Doe' },
   customer2: { email: 'customer2@practicesoftwaretesting.com', password: 'welcome01', firstName: 'Jack', lastName: 'Howe' },
   admin: { email: 'admin@practicesoftwaretesting.com', password: 'welcome01', firstName: 'John', lastName: 'Doe' },
+  /**
+   * Spare account used ONLY for wrong-password tests. Toolshop locks an account after 3 failed logins
+   * (423 "Account locked"), so failed logins must never target an account other tests sign in with.
+   */
+  lockoutTarget: { email: 'customer3@practicesoftwaretesting.com', password: 'pass123', firstName: 'Bob', lastName: 'Smith' },
 } as const;
 
 export type User = (typeof users)[keyof typeof users];

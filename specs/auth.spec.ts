@@ -31,19 +31,25 @@ test.describe('Auth API', () => {
     });
   });
 
-  const invalidLogins = [
-    { name: 'wrong password', data: { email: users.customer.email, password: 'not-the-password' } },
-    { name: 'unknown email', data: { email: 'nobody@example.com', password: 'welcome01' } },
-  ];
+  test('login is rejected with an unknown email @regression', async ({ request }) => {
+    const res = await request.post('/users/login', { data: { email: 'nobody@example.com', password: 'welcome01' } });
 
-  for (const { name, data } of invalidLogins) {
-    test(`login is rejected with ${name} @regression`, async ({ request }) => {
-      const res = await request.post('/users/login', { data });
+    expect(res.status()).toBe(401);
+    expect(await res.json()).toEqual({ error: 'Unauthorized' });
+  });
 
-      expect(res.status()).toBe(401);
-      expect(await res.json()).toEqual({ error: 'Unauthorized' });
+  test('login is rejected with a wrong password @regression', async ({ request }) => {
+    // Uses a spare account: Toolshop locks an account after 3 failed logins, so this must never hit the
+    // accounts other tests sign in with. After repeated runs the spare account may already be locked,
+    // which is also a correct refusal.
+    const res = await request.post('/users/login', {
+      data: { email: users.lockoutTarget.email, password: 'not-the-password' },
     });
-  }
+
+    expect([401, 423], `status ${res.status()}`).toContain(res.status());
+    const { error } = await res.json();
+    expect(error).toMatch(res.status() === 401 ? /^Unauthorized$/ : /Account locked/);
+  });
 
   test('profile endpoint requires authentication @regression', async ({ request }) => {
     const res = await request.get('/users/me');

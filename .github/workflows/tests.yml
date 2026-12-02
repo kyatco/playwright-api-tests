@@ -32,10 +32,12 @@ jobs:
   test:
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    outputs:
+      report: ${{ steps.pages-artifact.outcome == 'success' }}
     env:
       TAG: ${{ inputs.tag && inputs.tag != 'all' && inputs.tag || '' }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       # Same container and command as local runs: `docker compose run --rm tests`
       - name: Build test image
@@ -60,7 +62,7 @@ jobs:
 
       - name: Upload HTML report
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: playwright-report
           path: playwright-report/
@@ -68,7 +70,7 @@ jobs:
 
       - name: Upload results (JUnit, JSON, summary)
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: test-results
           path: test-results/
@@ -76,14 +78,15 @@ jobs:
 
       # Publish the latest main/nightly report to GitHub Pages ("Latest report" link on the portfolio)
       - name: Prepare Pages report
-        if: always() && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
-        uses: actions/upload-pages-artifact@v3
+        if: always() && hashFiles('playwright-report/index.html') != '' && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        id: pages-artifact
+        uses: actions/upload-pages-artifact@v5
         with:
           path: playwright-report/
 
   publish-report:
     needs: test
-    if: always() && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    if: always() && needs.test.outputs.report == 'true' && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     permissions:
       pages: write
@@ -93,4 +96,4 @@ jobs:
       url: ${{ steps.deploy.outputs.page_url }}
     steps:
       - id: deploy
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5

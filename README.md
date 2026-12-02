@@ -59,6 +59,10 @@ data/            demo users, known-issue handling
   And the response field "0.name" should equal "ForgeFlex Tools"
   ```
 - **Negative testing**: invalid logins, missing auth, tampered token, unknown IDs, validation errors
+- **Account-lockout safe**: Toolshop locks an account after 3 failed logins (`423 Account locked`). Wrong-password
+  tests only target a spare account (`lockoutTarget`, which no passing test uses) and accept 401 or 423, and the
+  generic login step refuses a wrong password for a shared account. So repeated or parallel runs can't lock the
+  accounts other tests depend on.
 - **Data-driven**: Scenario Outlines and parameterized specs
 - **Known defect tracking**: `data/known-issues.ts` (see below)
 
@@ -67,6 +71,7 @@ data/            demo users, known-issue handling
 1. Run `npm run bdd:steps` to see the available sentences
 2. Add a `.feature` file in `features/`
 3. Run `npm run bdd:gen`. If a sentence has no step yet, it prints a ready-to-paste TypeScript stub to add in `steps/`
+   (`.feature` edits are picked up automatically: every npm test script, Docker, and CI run `bddgen` first)
 4. Run `npm run test:bdd`
 
 ## Known defect found by this suite

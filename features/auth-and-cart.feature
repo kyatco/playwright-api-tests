@@ -15,15 +15,17 @@ Feature: Authentication and cart API
     Then the response status should be 401
 
   @regression
-  Scenario Outline: Login is rejected for "<email>" / "<password>"
-    When I log in with email "<email>" and password "<password>"
+  Scenario: Login is rejected for an unknown email
+    When I log in with email "nobody@example.com" and password "welcome01"
     Then the response status should be 401
     And the response field "error" should equal "Unauthorized"
 
-    Examples:
-      | email                                | password  |
-      | customer@practicesoftwaretesting.com | nope      |
-      | nobody@example.com                   | welcome01 |
+  # Spare account only: Toolshop locks an account after 3 failed logins (423), so wrong passwords
+  # must never target the accounts other scenarios sign in with.
+  @regression
+  Scenario: Login is rejected for a wrong password
+    When I log in as "lockoutTarget" with a wrong password
+    Then the login should be refused as unauthorized or locked
 
   @smoke
   Scenario: Adding a product to a cart

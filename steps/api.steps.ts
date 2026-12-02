@@ -63,13 +63,31 @@ When('I send a GET request to the cart', async ({ request, ctx }) => {
 });
 
 When('I log in with email {string} and password {string}', async ({ request, ctx }, email: string, password: string) => {
+  // Guard: Toolshop locks an account after 3 failed logins. Never send a wrong password to an account
+  // other scenarios sign in with; use "I log in as "lockoutTarget" with a wrong password" instead.
+  const shared = Object.entries(users).find(([role, u]) => role !== 'lockoutTarget' && u.email === email);
+  if (shared && shared[1].password !== password) {
+    throw new Error(`Refusing a wrong password for shared account "${shared[0]}" (it would lock after 3 tries). Use the lockoutTarget step.`);
+  }
   await remember(ctx, await request.post('/users/login', { data: { email, password } }));
+});
+
+When('I log in as {string} with a wrong password', async ({ request, ctx }, role: string) => {
+  const user = users[role as keyof typeof users];
+  await remember(ctx, await request.post('/users/login', { data: { email: user.email, password: 'not-the-password' } }));
 });
 
 // ---------- Assertions ----------
 
 Then('the response status should be {int}', async ({ ctx }, status: number) => {
   expect(ctx.response!.status(), JSON.stringify(ctx.body)?.slice(0, 300)).toBe(status);
+});
+
+Then('the login should be refused as unauthorized or locked', async ({ ctx }) => {
+  const status = ctx.response!.status();
+  expect([401, 423], `status ${status}`).toContain(status);
+  const error = String((ctx.body as { error?: string })?.error ?? '');
+  expect(error).toMatch(status === 401 ? /^Unauthorized$/ : /Account locked/);
 });
 
 Then('the response should match the {string} schema', async ({ ctx }, name: string) => {
