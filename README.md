@@ -1,5 +1,7 @@
 # API Tests
 
+[![API Tests](https://github.com/kyatco/playwright-api-tests/actions/workflows/tests.yml/badge.svg)](https://github.com/kyatco/playwright-api-tests/actions/workflows/tests.yml)
+
 REST API automation for the [Toolshop API](https://api.practicesoftwaretesting.com/api/documentation), using
 Playwright's `request` client, zod contract schemas, and BDD with playwright-bdd.
 
@@ -27,6 +29,14 @@ npm run report         # open the HTML report
 | `TARGET=local npm test` / `API_URL=... npm test` | Point at another environment |
 
 Docker: `docker compose run --rm tests --grep @smoke`
+
+## CI (GitHub Actions)
+
+`.github/workflows/tests.yml` runs on every push, every pull request, nightly, and on demand (**Actions → API tests →
+Run workflow**, with tag options). It runs the same Docker container as local runs, then:
+- writes a pass/fail table (failures and known-issue skips) to the run page
+- uploads the HTML report and `test-results/` (JUnit, JSON, `summary.json`) as artifacts
+- publishes the latest main/nightly report to GitHub Pages: https://kyatco.github.io/playwright-api-tests/
 
 ## Layout
 
