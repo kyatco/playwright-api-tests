@@ -7,3 +7,6 @@ blob-report/
 .env.*
 !.env.example
 .DS_Store
+
+# Personal learning notes (local only, not published)
+docs/
