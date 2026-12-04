@@ -7,8 +7,9 @@ on:
   push:
     branches: [main]
   pull_request:
-  schedule:
-    - cron: '0 18 * * *' # nightly, 02:00 Philippine time
+  # Nightly runs are off. To turn them back on, uncomment BOTH lines below (a bare `schedule:` is invalid).
+  # schedule:
+  #   - cron: '0 18 * * *' # nightly, 02:00 Philippine time
   workflow_dispatch:
     inputs:
       tag:
@@ -76,7 +77,7 @@ jobs:
           path: test-results/
           retention-days: 14
 
-      # Publish the latest main/nightly report to GitHub Pages ("Latest report" link on the portfolio)
+      # Publish the latest report from main to GitHub Pages ("Latest report" link on the portfolio)
       - name: Prepare Pages report
         if: always() && hashFiles('playwright-report/index.html') != '' && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         id: pages-artifact

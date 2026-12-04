@@ -32,11 +32,11 @@ Docker: `docker compose run --rm tests --grep @smoke`
 
 ## CI (GitHub Actions)
 
-`.github/workflows/tests.yml` runs on every push, every pull request, nightly, and on demand (**Actions → API tests →
+`.github/workflows/tests.yml` runs on every push, every pull request, and on demand (**Actions → API tests →
 Run workflow**, with tag options). It runs the same Docker container as local runs, then:
 - writes a pass/fail table (failures and known-issue skips) to the run page
 - uploads the HTML report and `test-results/` (JUnit, JSON, `summary.json`) as artifacts
-- publishes the latest main/nightly report to GitHub Pages: https://kyatco.github.io/playwright-api-tests/
+- publishes the latest report from main to GitHub Pages: https://kyatco.github.io/playwright-api-tests/
 
 ## Layout
 
